@@ -7,15 +7,14 @@ typedef struct {
 enum type {
         OPERATION,
         CONSTANT,
-        VARIABLE,
-        FUNCTION
+        VARIABLE
 };
 
 
 typedef struct Node{
     struct Node* parent;
     short type;
-    char* data;
+    int data;
     struct Node* left;
     struct Node* right;
     bool isFree;
@@ -25,6 +24,20 @@ typedef struct {
     Node* head;
     size_t size;
 } Tree;
+
+enum Operation {
+    OP_ADD = '+',
+    OP_SUB = '-',
+    OP_MUL = '*',
+    OP_DIV = '/',
+    OP_POW = '^',
+    OP_SIN = -1,
+    OP_COS = -2,
+    OP_LN = -3
+};
+
+const char* unary_operation_name(int operation);
+void format_node_value(const Node* node, char* buffer, size_t size);
 
 void  tree_construct(Tree* tree, Node* node);
 void  print_preorder(Node* node);
