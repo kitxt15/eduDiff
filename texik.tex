@@ -1,20 +1,42 @@
     \documentclass{article}
     \usepackage{amsmath}
+    \usepackage{graphicx}
+    \usepackage{pgfplots}
     \usepackage[hmargin=15mm]{geometry}
     \begin{document}
     \begin{flushleft}
-\(\displaystyle (\sin((15 \cdot (x)^{3} - 9)) + (\cos((7 \cdot x + 5)))^{3})\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 \cdot (x)^{3} + 15 \cdot 3 \cdot (x)^{(3 - 1)} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 \cdot (x)^{3} + 15 \cdot 3 \cdot (x)^{(3 - 1)} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 + 15 \cdot 3 \cdot (x)^{(3 - 1)} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 + 15 \cdot 3 \cdot (x)^{2} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 + 15 \cdot 3 \cdot (x)^{2}) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot (15 \cdot 3 \cdot (x)^{2} - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 + 7 \cdot 1) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 + 7) + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot (7 + 0))\)\par
-\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot 7)\)\par
+{\centering Damit erhalten wi\par}\smallskip
+\(\displaystyle (\sin((15 \cdot (x)^{3} - 9)) + (\cos((7 \cdot x + 5)))^{3})\)\par\medskip
+{\centering Es bleibt zu zeigen, das\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 \cdot (x)^{3} + 15 \cdot 3 \cdot (x)^{(3 - 1)} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Offensichtlich gil\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 \cdot (x)^{3} + 15 \cdot 3 \cdot (x)^{(3 - 1)} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Damit erhalten wi\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 + 15 \cdot 3 \cdot (x)^{(3 - 1)} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Damit ist die Behauptung bewiesen\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 + 15 \cdot 3 \cdot (x)^{2} \cdot 1) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Es ist klar, dass\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot ((0 + 15 \cdot 3 \cdot (x)^{2}) - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Es lässt sich leicht zeigen, das\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot (15 \cdot 3 \cdot (x)^{2} - 0) + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Es ist klar, dass\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{(3 - 1)} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Damit erhalten wi\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 \cdot x + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Es bleibt zu zeigen, das\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 + 7 \cdot 1) + 0))\)\par\medskip
+{\centering Bekanntlich gil\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot ((0 + 7) + 0))\)\par\medskip
+{\centering Offensichtlich gil\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot (7 + 0))\)\par\medskip
+{\centering Offensichtlich gil\par}\smallskip
+\(\displaystyle (\cos((15 \cdot (x)^{3} - 9)) \cdot 15 \cdot 3 \cdot (x)^{2} + 3 \cdot (\cos((7 \cdot x + 5)))^{2} \cdot -1 \cdot \sin((7 \cdot x + 5)) \cdot 7)\)\par\medskip
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin=-10, xmax=10, xlabel={$x$}, ylabel={$y$}, grid=major]
+\addplot table[header=false, x index=0, y index=1] {graph.dat};
+\end{axis}
+\end{tikzpicture}
+\end{center}
 \end{flushleft}
     \end{document}

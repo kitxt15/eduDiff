@@ -1,6 +1,7 @@
 #include "tree.h"
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstddef>
+#include <cstdio>
+#include <cstdlib>
 #include <unistd.h>
 
 
@@ -9,7 +10,7 @@ void tree_construct(Tree* tree, Node* node){
     tree->size = 1;
 }
 
-const char* unary_operation_name(int operation){
+const char* func_operation_name(int operation){
     switch (operation){
         case OP_SIN: return "sin";
         case OP_COS: return "cos";
@@ -20,106 +21,195 @@ const char* unary_operation_name(int operation){
 
 void format_node_value(const Node* node, char* buffer, size_t size){
     if (node->type == CONSTANT){
-        snprintf(buffer, size, "%d", node->data);
+        std::snprintf(buffer, size, "%.17g", node->number);
         return;
     }
 
     const char* name = node->type == OPERATION
-                       ? unary_operation_name(node->data) : nullptr;
+                       ? func_operation_name(node->data) : nullptr;
     if (name){
-        snprintf(buffer, size, "%s", name);
+        std::snprintf(buffer, size, "%s", name);
     }
     else{
-        snprintf(buffer, size, "%c", node->data);
+        std::snprintf(buffer, size, "%c", node->data);
     }
 }
 
-void print_preorder(Node* node){
-    print_preorder(node, stdout);
-}
-
-void print_preorder(Node* node, const char* filename){
-    FILE* fp = fopen(filename, "w");
-    if (fp){
-        print_preorder(node, fp);
-        fclose(fp);
-    }
-}
-
-void print_preorder(Node* node, FILE* fp){
-    if (!node || !fp){
+void print_preorder(Node* node){ // to stdout
+    if (!node){
         return;
     }
 
+    printf("(");
     char value[32];
     format_node_value(node, value, sizeof(value));
-    fprintf(fp, "(%s", value);
-    print_preorder(node->left, fp);
-    print_preorder(node->right, fp);
-    fputc(')', fp);
+    printf("%s", value);
+    if (node->left != nullptr){
+        print_preorder(node->left);
+    }
+
+    if (node->right != nullptr){
+        print_preorder(node->right);
+    }
+    printf(")");
+
+    return;
 }
 
-char* print_preorder(Node* node, char* buffer_file, char* string, size_t len){
-    FILE* fp = fopen(buffer_file, "w+");
-    if (fp){
-        print_preorder(node, fp);
+void print_preorder(Node* node, const char* filename){ // to file via filename
+
+    FILE* fd = std::fopen(filename, "w");
+    if (fd){
+        print_preorder(node, fd);
+        std::fclose(fd);
+    }
+    return;
+}
+
+void print_preorder(Node* node, FILE* fd){ // to file via fd
+    if (!node){
+        return;
+    }
+
+    if (fd == nullptr){
+        printf("Файловый дескриптор пуст!\n");
+        return;
+    }
+    fprintf(fd ,"(");
+    char value[32];
+    format_node_value(node, value, sizeof(value));
+    fprintf(fd, "%s", value);
+    if (node->left != nullptr){
+        print_preorder(node->left, fd);
+    }
+
+    if (node->right != nullptr){
+        print_preorder(node->right, fd);
+    }
+    fprintf(fd ,")");
+
+    return;
+}
+
+
+char* print_preorder(Node* node, char* buffer_file, char* string, size_t len){ // tostring
+
+    FILE* fd = std::fopen(buffer_file, "w");
+    if (!fd){
+        return buffer_file;
+    }
+    print_preorder(node, fd);
+    if (std::fclose(fd) != 0){
+        return buffer_file;
+    }
+
+    fd = std::fopen(buffer_file, "r");
+    if (fd){
         if (len){
-            rewind(fp);
-            string[fread(string, 1, len - 1, fp)] = '\0';
+            string[std::fread(string, 1, len - 1, fd)] = '\0';
         }
-        fclose(fp);
+        std::fclose(fd);
     }
     return buffer_file;
 }
 
-void print_inorder(Node* node){
-    print_inorder(node, stdout);
-}
 
-void print_inorder(Node* node, const char* filename){
-    FILE* fp = fopen(filename, "w");
-    if (fp){
-        print_inorder(node, fp);
-        fclose(fp);
-    }
-}
-
-void print_inorder(Node* node, FILE* fp){
-    if (!node || !fp){
+void print_inorder(Node* node){ // to stdout
+    if (!node){
         return;
     }
 
+    printf("(");
+
     char value[32];
     format_node_value(node, value, sizeof(value));
-    fputc('(', fp);
-    if (node->type == OPERATION && unary_operation_name(node->data)){
-        fputs(value, fp);
-        print_inorder(node->left, fp);
+    if (node->type == OPERATION && func_operation_name(node->data)){
+        printf("%s", value);
+        print_inorder(node->left);
     }
     else{
-        print_inorder(node->left, fp);
-        fputs(value, fp);
-        print_inorder(node->right, fp);
+        if (node->left != nullptr){
+            print_inorder(node->left);
+        }
+        printf("%s", value);
     }
-    fputc(')', fp);
+
+    if (node->right != nullptr){
+        print_inorder(node->right);
+    }
+    printf(")");
+
+    return;
 }
 
-char* print_inorder(Node* node, char* buffer_file, char* string, size_t len){
-    FILE* fp = fopen(buffer_file, "w+");
-    if (fp){
-        print_inorder(node, fp);
-        if (len){
-            rewind(fp);
-            string[fread(string, 1, len - 1, fp)] = '\0';
+void print_inorder(Node* node, const char* filename){ // to file via filename
+
+    FILE* fd = std::fopen(filename, "w");
+    if (fd){
+        print_inorder(node, fd);
+        std::fclose(fd);
+    }
+    return;
+}
+
+void print_inorder(Node* node, FILE* fd){ // to file via fd
+    if (!node){
+        return;
+    }
+
+    if (fd == nullptr){
+        printf("Файловый дескриптор пуст!\n");
+        return;
+    }
+    fprintf(fd ,"(");
+
+    char value[32];
+    format_node_value(node, value, sizeof(value));
+    if (node->type == OPERATION && func_operation_name(node->data)){
+        fprintf(fd, "%s", value);
+        print_inorder(node->left, fd);
+    }
+    else{
+        if (node->left != nullptr){
+            print_inorder(node->left, fd);
         }
-        fclose(fp);
+        fprintf(fd, "%s", value);
+    }
+
+    if (node->right != nullptr){
+        print_inorder(node->right, fd);
+    }
+    fprintf(fd ,")");
+
+    return;
+}
+
+
+char* print_inorder(Node* node, char* buffer_file, char* string, size_t len){ // tostring
+
+    FILE* fd = std::fopen(buffer_file, "w");
+    if (!fd){
+        return buffer_file;
+    }
+    print_inorder(node, fd);
+    if (std::fclose(fd) != 0){
+        return buffer_file;
+    }
+
+    fd = std::fopen(buffer_file, "r");
+    if (fd){
+        if (len){
+            string[std::fread(string, 1, len - 1, fd)] = '\0';
+        }
+        std::fclose(fd);
     }
     return buffer_file;
 }
+
 
 char* save_preorder(Node* node, const char* filename){
 
-    fflush(stdout);
+    std::fflush(stdout);
 
     char* data = (char*)calloc(1, 1024);
     if (data == nullptr){
@@ -133,13 +223,13 @@ char* save_preorder(Node* node, const char* filename){
         return nullptr;
     }
 
-    FILE* fp = fopen(filename, "w+");
+    FILE* fp = std::fopen(filename, "w+");
 
     dup2(fileno(fp), fileno(stdout));
     print_preorder(node);
-    fflush(stdout);
+    std::fflush(stdout);
     dup2(fd_stdout, fileno(stdout));
-    rewind(fp);
+    std::rewind(fp);
     fread(data, 1024, 1, fp);
     fclose(fp);
     close(fd_stdout);

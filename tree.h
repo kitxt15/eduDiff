@@ -15,6 +15,7 @@ typedef struct Node{
     struct Node* parent;
     short type;
     int data;
+    double number;
     struct Node* left;
     struct Node* right;
     bool isFree;
@@ -36,7 +37,7 @@ enum Operation {
     OP_LN = -3
 };
 
-const char* unary_operation_name(int operation);
+const char* func_operation_name(int operation);
 void format_node_value(const Node* node, char* buffer, size_t size);
 
 void  tree_construct(Tree* tree, Node* node);

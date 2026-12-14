@@ -1,3 +1,6 @@
+#include <cmath>
+#include <cstdio>
+#include <ctime>
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
@@ -28,18 +31,36 @@
 #define _RD            node->right->data
 #define _T             node->type
 #define _D             node->data
+#define _N             node->number
+#define _RN            node->right->number
+#define _LN            node->left->number
+#define _VD            vars->vals[node->data]
+#define _RVD           vars->vals[node->right->data]
+#define _LVD           vars->vals[node->left->data]
+#define _E             eval_node(node, vars)
+#define _EL            eval_node(node->left, vars)
+#define _ER            eval_node(node->right, vars)
+
+#define _IS_ASSIGNED(X) is_assigned(X, vars)
+#define _ASSIGN(X, A)   assign(X, A, &vars)
 
 #define _ADD(l, r) create_node(OPERATION, OP_ADD, l, r)
 #define _SUB(l, r) create_node(OPERATION, OP_SUB, l, r)
 #define _MUL(l, r) create_node(OPERATION, OP_MUL, l, r)
 #define _DIV(l, r) create_node(OPERATION, OP_DIV, l, r)
 #define _DEG(l, r) create_node(OPERATION, OP_POW, l, r)
-#define _UNARY(op, arg) create_node(OPERATION, op, arg, nullptr)
-#define _NEW_NUM(n)    create_node(CONSTANT, n, nullptr, nullptr)
+#define _FUNC(op, arg) create_node(OPERATION, op, arg, nullptr)
+#define _NEW_NUM(n)    create_number(n)
 
 #define NODE_TYPE_TO_STRING(type) (type == CONSTANT ? "CONSTANT" : type == OPERATION ? "OPERATION" : "VARIABLE")
 
 //NOTE: спросить про обертки между tree and nodes
+
+
+struct var_table {
+    double  vals[UCHAR_MAX + 1];
+    bool    assigned[UCHAR_MAX + 1] = {0};
+};
 
 void   dump_tree            (Tree *tree);
 void   dump_node_recur      (Node *node, FILE *fp);
@@ -58,13 +79,14 @@ Node* diff_node(Node* node);
 size_t optimize_tree(Node* node, Tree* tree);
 void   optimize(Node* node);
 
-void optimize_node(Node* node, int value);
-void optimize_node_with_children(Node* node, Node* child);
+void  optimize_node(Node* node, double value);
+void  optimize_node_with_children(Node* node, Node* child);
 
 Node* create_node(char type, int value, Node* l, Node* r);
+Node* create_number(double value);
 
 Node* copy_subtree(Node* node);
-void copy_node(Node* node1, Node* node2);
+void  copy_node(Node* node1, Node* node2);
 
 
 // LaTex
@@ -73,10 +95,38 @@ FILE* init_texdump(const char* filename);
 void  insert_texdump(FILE* fp, Node* node);
 void  finish_texdump(FILE* fp, const char* filename);
 
+// eval
+bool is_assigned(char var, struct var_table* vars);
+void assign(char var, double val, struct var_table* vars);
+double eval_node(Node* node, struct var_table* vars);
+
+char* get_random_deutsch(const char* mp[10]);
+
 FILE* fp_tex = nullptr;
 Tree tree_diff = {};
 
+
+const char* math_phrases[10] = {0};
+
+
 int main(){
+
+    math_phrases[0] = "Es ist klar, dass";
+    math_phrases[1] = "Offensichtlich gilt";
+    math_phrases[2] = "Man sieht sofort, dass";
+    math_phrases[3] = "Es lässt sich leicht zeigen, dass";
+    math_phrases[4] = "Bekanntlich gilt";
+    math_phrases[5] = "Daraus folgt, dass";
+    math_phrases[6] = "Damit erhalten wir";
+    math_phrases[7] = "Es bleibt zu zeigen, dass";
+    math_phrases[8] = "Wie erwartet";
+    math_phrases[9] = "Damit ist die Behauptung bewiesen";
+
+    srand((unsigned)time(nullptr));
+
+
+    struct var_table vars = {};
+
     Tree tree = {};
     Node node = {};
     tree_construct(&tree, &node);
@@ -102,7 +152,6 @@ int main(){
     }
     fclose(fp);
 
-    // Записываем дерево в новом формате после успешного чтения.
     print_preorder(tree.head, DUMP_FILENAME);
     print_preorder(tree.head);
     putchar('\n');
@@ -122,6 +171,32 @@ int main(){
     print_tree(tree_diff.head);
     dump_tree(&tree_diff);
     print_preorder(tree_diff.head, DIFF_DUMP_FILENAME);
+
+
+    _ASSIGN('x', 1.0);
+    _ASSIGN('y', 3.0);
+    printf("Подсчет обычного дерева: %f\n", eval_node(tree.head, &vars));
+    printf("Подсчет дифф. дерева: %f\n", eval_node(tree_diff.head, &vars));
+    getchar();
+
+    FILE* graph = fopen("graph.dat", "w");
+    if (graph) {
+        for (double x = -100.0; x <= 100.0; x += 1.0) {
+            _ASSIGN('x', x);
+            double y = eval_node(tree.head, &vars);
+            fprintf(graph, "%g %g\n", x, y);
+        }
+        fclose(graph);
+
+        fputs("\\begin{center}\n"
+              "\\begin{tikzpicture}\n"
+              "\\begin{axis}[xmin=-10, xmax=10, xlabel={$x$}, ylabel={$y$}, grid=major]\n"
+              "\\addplot table[header=false, x index=0, y index=1] {graph.dat};\n"
+              "\\end{axis}\n"
+              "\\end{tikzpicture}\n"
+              "\\end{center}\n",
+              fp_tex);
+    }
 
     free_tree(tree.head);
     free_tree(tree_diff.head);
@@ -148,9 +223,11 @@ void dump_tree(Tree* tree){
         fclose(fp);
     }
 
+    int index = rand() % 10;
+    fprintf(fp_tex, "{\\centering %s\\par}\\smallskip\n", math_phrases[index]);
     fputs("\\(\\displaystyle ", fp_tex);
     insert_texdump(fp_tex, node);
-    fputs("\\)\\par\n", fp_tex);
+    fputs("\\)\\par\\medskip\n", fp_tex);
 }
 
 void dump_node_recur(Node* node, FILE* fp){
@@ -190,11 +267,12 @@ static bool read_node_value(const char* token, Node* node){
     }
 
     char* end = nullptr;
-    errno = 0;
-    long number = strtol(token, &end, 10);
-    if (*end == '\0'){
+    double number = strtod(token, &end);
+
+    if (end != token && *end == '\0') {
+
         node->type = CONSTANT;
-        node->data = (int)number;
+        node->number = number;
         return true;
     }
 
@@ -235,7 +313,7 @@ bool init_tree(Node* node){
         return !node->left && !node->right;
     }
 
-    if (unary_operation_name(node->data)){
+    if (func_operation_name(node->data)){
         return node->left && !node->right && init_tree(node->left);
     }
 
@@ -245,10 +323,12 @@ bool init_tree(Node* node){
 
     if (!node->right){
         node->right = create_node(CONSTANT, 0, nullptr, nullptr);
+        node->right->number = 0;
         node->right->parent = node;
     }
     if (!node->left){
         node->left = create_node(CONSTANT, 0, nullptr, nullptr);
+        node->left->number = 0;
         node->left->parent = node;
     }
 
@@ -324,34 +404,34 @@ Node* diff_node(Node* node){
         case OP_MUL:
             return _ADD(_MUL(_DL, _CR), _MUL(_CL, _DR));
         case OP_DIV:
-            if (_RT == CONSTANT && _RD == 0){
+            if (_RT == CONSTANT && _RN == 0){
                 fprintf(stderr, "Делить на ноль нельзя!\n");
                 abort();
             }
             return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_DR, _CL)), _DEG(_CR, _NEW_NUM(2)));
         case OP_POW:
             if (_RT == CONSTANT){
-                if (_LT == CONSTANT || _RD == 0){
+                if (_LT == CONSTANT || _RN == 0){
                     return _NEW_NUM(0);
                 }
-                if (_RD == 1){
+                if (_RN == 1){
                     return _DL;
                 }
                 return _MUL(_CR, _MUL(_DEG(_CL, _SUB(_CR, _NEW_NUM(1))), _DL));
             }
             if (_LT == CONSTANT){
-                return _MUL(_MUL(_UNARY(OP_LN, _CL), _C), _DR);
+                return _MUL(_MUL(_FUNC(OP_LN, _CL), _C), _DR);
             }
             break;
         case OP_SIN:
-            return _MUL(_UNARY(OP_COS, _CL), _DL);
+            return _MUL(_FUNC(OP_COS, _CL), _DL);
         case OP_COS:
-            return _MUL(_MUL(_NEW_NUM(-1), _UNARY(OP_SIN, _CL)), _DL);
+            return _MUL(_MUL(_NEW_NUM(-1), _FUNC(OP_SIN, _CL)), _DL);
         case OP_LN:
             return _DIV(_DL, _CL);
     }
 
-    fprintf(stderr, "Неподдерживаемое выражение для дифференцирования\n");
+    printf(RED "ERROR | Неподдерживаемое выражение для дифференцирования\n" RESET);
     abort();
 }
 
@@ -509,6 +589,7 @@ void copy_node(Node* node1, Node* node2){
     }
     node2->data = node1->data;
     node2->type=node1->type;
+    node2->number=node1->number;
 
 }
 
@@ -526,79 +607,88 @@ size_t optimize_tree(Node* node, Tree* tree){
 }
 
 void optimize(Node* node){
-    bool left_constant = _LT == CONSTANT;
-    bool right_constant = _RT == CONSTANT;
-    bool left_zero = left_constant && _LD == 0;
-    bool right_zero = right_constant && _RD == 0;
-
-    if (left_constant && right_constant && (_D == OP_ADD || _D == OP_SUB || _D == OP_MUL)){
-        long long value = _LD;
+    if (_T == OPERATION){
         switch (_D){
-            case OP_ADD: value += _RD; break;
-            case OP_SUB: value -= _RD; break;
-            case OP_MUL: value *= _RD; break;
-        }
-        if (value >= INT_MIN && value <= INT_MAX){
-            optimize_node(node, (int)value);
-        }
-        return;
-    }
+            case OP_MUL:
+            {
+                if (_LT == CONSTANT && _RT == CONSTANT){
+                    optimize_node(node, _LN * _RN);
+                }
+                else if ((_LT == CONSTANT && _LN == 0)
+                         ||
+                         (_RT == CONSTANT && _RN == 0)){
+                    optimize_node(node, 0);
+                }
+                else if (_RT == CONSTANT && _RN == 1){
+                    optimize_node_with_children(node, node->left);
+                }
+                else if (_LT == CONSTANT && _LN == 1){
+                    optimize_node_with_children(node, node->right);
+                }
+                break;
+            }
 
-    switch (_D){
-        case OP_MUL:
-            if (left_zero || right_zero){
-                optimize_node(node, 0);
+            case OP_POW:
+            {
+                if (_LT == CONSTANT && _LN == 0){
+                    optimize_node(node, 0);
+                }
+                else if (_RT == CONSTANT && _RN == 0){
+                    optimize_node(node, 1);
+                }
+                break;
             }
-            else if (right_constant && _RD == 1){
-                optimize_node_with_children(node, node->left);
+
+            case OP_DIV:
+            {
+                if (_RT == CONSTANT && _RN == 0){
+                    fprintf(stderr, "Делить на ноль нельзя!\n");
+                    abort();
+                }
+                else if (_LT == CONSTANT && _LN == 0){
+                    optimize_node(node, 0);
+                }
+                break;
             }
-            else if (left_constant && _LD == 1){
-                optimize_node_with_children(node, node->right);
+
+            case OP_ADD:
+            {
+                if (_LT == CONSTANT && _RT == CONSTANT){
+                    optimize_node(node, _LN + _RN);
+                }
+                else if (_LT == CONSTANT && _LN == 0){
+                    optimize_node_with_children(node, node->right);
+                }
+                else if (_RT == CONSTANT && _RN == 0){
+                    optimize_node_with_children(node, node->left);
+                }
+                break;
             }
-            break;
-        case OP_POW:
-            if (left_zero && right_constant && _RD > 0){
-                optimize_node(node, 0);
+
+            case OP_SUB:
+            {
+                if (_LT == CONSTANT && _RT == CONSTANT){
+                    optimize_node(node, _LN - _RN);
+                }
+                else if (_LT == CONSTANT && _LN == 0){
+                    _D = OP_MUL;
+                    _LN = -1;
+                }
+                else if (_RT == CONSTANT && _RN == 0){
+                    optimize_node_with_children(node, node->left);
+                }
+                break;
             }
-            else if (right_zero && !left_zero){
-                optimize_node(node, 1);
-            }
-            break;
-        case OP_DIV:
-            if (right_zero){
-                fprintf(stderr, "Делить на ноль нельзя!\n");
-                abort();
-            }
-            if (left_zero){
-                optimize_node(node, 0);
-            }
-            break;
-        case OP_ADD:
-            if (left_zero){
-                optimize_node_with_children(node, node->right);
-            }
-            else if (right_zero){
-                optimize_node_with_children(node, node->left);
-            }
-            break;
-        case OP_SUB:
-            if (left_zero){
-                _D = OP_MUL;
-                _LD = -1;
-            }
-            else if (right_zero){
-                optimize_node_with_children(node, node->left);
-            }
-            break;
+        }
     }
 }
 
-void optimize_node(Node* node, int value){
+void optimize_node(Node* node, double value){
     dump_tree(&tree_diff);
     free_tree(node->left);
     free_tree(node->right);
     node->type = CONSTANT;
-    node->data = value;
+    node->number = value;
     node->left = nullptr;
     node->right = nullptr;
 }
@@ -637,6 +727,12 @@ Node* create_node(char type, int value, Node* l, Node* r){
     return ptr;
 }
 
+Node* create_number(double value){
+    Node* node = create_node(CONSTANT, 0, nullptr, nullptr);
+    node->number = value;
+    return node;
+}
+
 FILE* init_texdump(const char* filename){
     FILE* fp = fopen(filename, "w");
     if (!fp){
@@ -645,6 +741,8 @@ FILE* init_texdump(const char* filename){
     fputs("\
     \\documentclass{article}\n\
     \\usepackage{amsmath}\n\
+    \\usepackage{graphicx}\n\
+    \\usepackage{pgfplots}\n\
     \\usepackage[hmargin=15mm]{geometry}\n\
     \\begin{document}\n\
     \\begin{flushleft}\n", fp);
@@ -663,7 +761,7 @@ void insert_texdump(FILE* fp, Node* node){
         return;
     }
 
-    const char* name = unary_operation_name(node->data);
+    const char* name = func_operation_name(node->data);
     if (name){
         fprintf(fp, "\\%s(", name);
         insert_texdump(fp, node->left);
@@ -713,4 +811,61 @@ void finish_texdump(FILE* fp, const char* filename){
     snprintf(temp, len + 32, "pdflatex %s", filename);
     system(temp);
     free(temp);
+}
+
+
+bool is_assigned(char var, struct var_table* vars){
+    if (vars->assigned[var]){
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
+void assign(char var, double val, struct var_table* vars){
+    vars->vals[var] = val;
+    vars->assigned[var] = 1;
+}
+
+double eval_node(Node* node, struct var_table* vars){
+
+    switch (_T){
+        case CONSTANT:
+            return _N;
+        case VARIABLE:
+            if (_IS_ASSIGNED(node->data)){
+                return _VD;
+            }
+            else{
+                printf(RED "ERROR | VARIABLE '%c' WAS NOT ASSIGNED, ASSUMING 0 \n" RESET, _D);
+                return 0;
+            }
+        case OPERATION:
+            switch (_D){
+                case OP_ADD:
+                   return _EL + _ER;
+                case OP_SUB:
+                   return _EL - _ER;
+                case OP_MUL:
+                   return _EL * _ER;
+                case OP_DIV:
+                   return _EL / _ER;
+                case OP_POW:
+                    return std::pow(_EL, _ER);
+                case OP_COS:
+                    return cos(_EL);
+                case OP_SIN:
+                    return sin(_EL);
+                case OP_LN:
+                    return log(_EL);
+            }
+
+    }
+    printf(RED "ERROR | Неизвестная операция\n" RESET);
+    abort();
+}
+
+char* get_random_deutsch(const char* mp[10]){
+
 }
